@@ -41,10 +41,12 @@ class ReasoningFormatGrader(BaseGrader):
             strategy=strategy,
         )
         self.think_token = think_token
-        self.think_pattern = re.compile(f"<{self.think_token}>.*?</{self.think_token}>", flags=re.DOTALL)
+        think_tag = re.escape(think_token)
+        self.think_pattern = re.compile(f"<{think_tag}>.*?</{think_tag}>", flags=re.DOTALL)
 
         self.answer_token = answer_token
-        self.answer_pattern = re.compile(f"<{self.answer_token}>.*?</{self.answer_token}>", flags=re.DOTALL)
+        answer_tag = re.escape(answer_token)
+        self.answer_pattern = re.compile(f"<{answer_tag}>.*?</{answer_tag}>", flags=re.DOTALL)
 
     # pylint: disable=unused-argument
     async def _aevaluate(self, response: str, *args: Any, **kwargs: Any) -> GraderScore:
@@ -73,11 +75,11 @@ class ReasoningFormatGrader(BaseGrader):
 
         Examples:
             >>> grader = ReasoningFormatGrader()
-            >>> result = await grader.aevaluate("Some text without tags")
+            >>> result = await grader.aevaluate(response="Some text without tags")
             >>> print(result.score)
             0.0
 
-            >>> result = await grader.aevaluate("<think>Thought process</think>\\n<answer>Final answer</answer>")
+            >>> result = await grader.aevaluate(response="<think>Reasoning</think>\\n<answer>42</answer>")
             >>> print(result.score)
             1.0
         """
