@@ -8,6 +8,13 @@ from openjudge.runner.aggregator.weighted_sum_aggregator import WeightedSumAggre
 from openjudge.runner.grading_runner import GradingRunner
 
 
+@pytest.mark.parametrize("weight", [float("nan"), float("inf"), float("-inf")])
+def test_nonfinite_weight_rejected_before_grading(weight):
+    """Invalid weights must not reach score arithmetic or exported metadata."""
+    with pytest.raises(ValueError, match="Weight for 'quality' must be finite"):
+        WeightedSumAggregator(name="weighted_sum", weights={"quality": weight, "other": 1.0})
+
+
 def copy_score(results):
     """Use the only grader's score as the aggregate."""
     return GraderScore(name="copy_score", score=results["score"].score, reason="Copied score")

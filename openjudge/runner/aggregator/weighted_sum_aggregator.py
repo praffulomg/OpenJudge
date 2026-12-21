@@ -25,9 +25,15 @@ class WeightedSumAggregator(BaseAggregator):
         Args:
             name: Name of the aggregator
             weights: Dictionary mapping grader names to weights. If None, equal weights are used.
+
+        Raises:
+            ValueError: If a configured weight is NaN or infinite.
         """
         super().__init__(name)
         self.weights = weights or {}
+        for grader_name, weight in self.weights.items():
+            if not math.isfinite(weight):
+                raise ValueError(f"Weight for {grader_name!r} must be finite, got {weight!r}")
 
     def __call__(self, grader_results: Dict[str, GraderResult], **kwargs) -> GraderResult:
         """
