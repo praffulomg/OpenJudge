@@ -15,6 +15,11 @@ from openjudge.runner.aggregator.weighted_sum_aggregator import WeightedSumAggre
 class TestWeightedSumAggregator:
     """Test suite for WeightedSumAggregator"""
 
+    @pytest.mark.parametrize("weight", [float("nan"), float("inf"), float("-inf")])
+    def test_rejects_nonfinite_weight_before_running_graders(self, weight):
+        with pytest.raises(ValueError, match="Weight for grader 'broken' must be finite"):
+            WeightedSumAggregator(name="combined", weights={"valid": 1.0, "broken": weight})
+
     def test_initialization(self):
         """Test successful initialization with and without weights"""
         # Test with weights
